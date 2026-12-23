@@ -1,0 +1,17 @@
+[package]
+name = "resonance-core"
+version = "0.1.303"
+edition = "2024"
+
+[dependencies]
+fastrand = "2.5.0"
+lofty = "0.26.0"
+quick-xml = "0.42.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+toml = "1.2.3"
+walkdir = "2.5.1"
+
+[dev-dependencies]
+tempfile = "3.27.0"

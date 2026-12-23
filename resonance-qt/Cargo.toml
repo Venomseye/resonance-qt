@@ -1,0 +1,17 @@
+[package]
+name = "resonance-qt"
+version = "0.1.303"
+edition = "2024"
+description = "Qt 6 (Widgets) frontend for Resonance"
+[[bin]]
+name = "resonance-qt"
+path = "src/main.rs"
+[dependencies]
+cxx = "1"
+cxx-qt = "0.10.0"
+cxx-qt-lib = "0.10.0"
+resonance-audio = { version = "0.1.303", path = "../resonance-audio" }
+resonance-core = { version = "0.1.303", path = "../resonance-core" }
+serde_json = "1.0.157"
+[build-dependencies]
+cxx-qt-build = "0.10.0"

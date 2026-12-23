@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="10" y1="8" x2="118" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b3cf2"/>
+      <stop offset="0.5" stop-color="#d23ca0"/>
+      <stop offset="1" stop-color="#ff9a3c"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="8" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="24" x2="0" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.82"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="64" cy="60" r="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- base: soft drop edge, then the gradient tile -->
+  <rect x="8" y="12" width="112" height="108" rx="26" fill="url(#bg)"/>
+  <rect x="8" y="12" width="112" height="108" rx="26" fill="#1a0b33" opacity="0.45"/>
+  <rect x="8" y="8" width="112" height="108" rx="26" fill="url(#bg)"/>
+  <rect x="8" y="8" width="112" height="108" rx="26" fill="url(#shine)"/>
+  <circle cx="64" cy="60" r="44" fill="url(#glow)"/>
+
+  <!-- equalizer bars -->
+  <g fill="url(#bar)">
+    <rect x="27" y="50" width="11" height="34" rx="5.5"/>
+    <rect x="43" y="34" width="11" height="50" rx="5.5"/>
+    <rect x="59" y="24" width="11" height="60" rx="5.5"/>
+    <rect x="75" y="40" width="11" height="44" rx="5.5"/>
+    <rect x="91" y="54" width="11" height="30" rx="5.5"/>
+  </g>
+
+  <!-- lyric line with karaoke highlight -->
+  <rect x="27" y="94" width="75" height="8" rx="4" fill="#ffffff" opacity="0.35"/>
+  <rect x="27" y="94" width="44" height="8" rx="4" fill="#ffffff"/>
+</svg>

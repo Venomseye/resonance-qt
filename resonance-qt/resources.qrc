@@ -1,0 +1,43 @@
+<RCC>
+  <qresource prefix="/icons">
+    <file alias="application-x-addon-symbolic.svg">../data/icons/bundled/application-x-addon-symbolic.svg</file>
+    <file alias="audio-volume-high-symbolic.svg">../data/icons/bundled/audio-volume-high-symbolic.svg</file>
+    <file alias="audio-volume-low-symbolic.svg">../data/icons/bundled/audio-volume-low-symbolic.svg</file>
+    <file alias="audio-volume-medium-symbolic.svg">../data/icons/bundled/audio-volume-medium-symbolic.svg</file>
+    <file alias="audio-volume-muted-symbolic.svg">../data/icons/bundled/audio-volume-muted-symbolic.svg</file>
+    <file alias="audio-x-generic-symbolic.svg">../data/icons/bundled/audio-x-generic-symbolic.svg</file>
+    <file alias="dialog-error-symbolic.svg">../data/icons/bundled/dialog-error-symbolic.svg</file>
+    <file alias="dialog-warning-symbolic.svg">../data/icons/bundled/dialog-warning-symbolic.svg</file>
+    <file alias="edit-undo-symbolic.svg">../data/icons/bundled/edit-undo-symbolic.svg</file>
+    <file alias="folder-music-symbolic.svg">../data/icons/bundled/folder-music-symbolic.svg</file>
+    <file alias="folder-open-symbolic.svg">../data/icons/bundled/folder-open-symbolic.svg</file>
+    <file alias="folder-symbolic.svg">../data/icons/bundled/folder-symbolic.svg</file>
+    <file alias="go-down-symbolic.svg">../data/icons/bundled/go-down-symbolic.svg</file>
+    <file alias="go-next-symbolic.svg">../data/icons/bundled/go-next-symbolic.svg</file>
+    <file alias="go-previous-symbolic.svg">../data/icons/bundled/go-previous-symbolic.svg</file>
+    <file alias="go-top-symbolic.svg">../data/icons/bundled/go-top-symbolic.svg</file>
+    <file alias="go-up-symbolic.svg">../data/icons/bundled/go-up-symbolic.svg</file>
+    <file alias="list-add-symbolic.svg">../data/icons/bundled/list-add-symbolic.svg</file>
+    <file alias="list-remove-symbolic.svg">../data/icons/bundled/list-remove-symbolic.svg</file>
+    <file alias="media-playback-pause-symbolic.svg">../data/icons/bundled/media-playback-pause-symbolic.svg</file>
+    <file alias="media-playback-start-symbolic.svg">../data/icons/bundled/media-playback-start-symbolic.svg</file>
+    <file alias="media-playlist-repeat-song-symbolic.svg">../data/icons/bundled/media-playlist-repeat-song-symbolic.svg</file>
+    <file alias="media-playlist-repeat-symbolic.svg">../data/icons/bundled/media-playlist-repeat-symbolic.svg</file>
+    <file alias="media-playlist-shuffle-symbolic.svg">../data/icons/bundled/media-playlist-shuffle-symbolic.svg</file>
+    <file alias="media-skip-backward-symbolic.svg">../data/icons/bundled/media-skip-backward-symbolic.svg</file>
+    <file alias="media-skip-forward-symbolic.svg">../data/icons/bundled/media-skip-forward-symbolic.svg</file>
+    <file alias="media-view-subtitles-symbolic.svg">../data/icons/bundled/media-view-subtitles-symbolic.svg</file>
+    <file alias="open-menu-symbolic.svg">../data/icons/bundled/open-menu-symbolic.svg</file>
+    <file alias="package-x-generic-symbolic.svg">../data/icons/bundled/package-x-generic-symbolic.svg</file>
+    <file alias="pan-down-symbolic.svg">../data/icons/bundled/pan-down-symbolic.svg</file>
+    <file alias="pan-up-symbolic.svg">../data/icons/bundled/pan-up-symbolic.svg</file>
+    <file alias="preferences-system-symbolic.svg">../data/icons/bundled/preferences-system-symbolic.svg</file>
+    <file alias="preferences-system-time-symbolic.svg">../data/icons/bundled/preferences-system-time-symbolic.svg</file>
+    <file alias="system-search-symbolic.svg">../data/icons/bundled/system-search-symbolic.svg</file>
+    <file alias="user-trash-symbolic.svg">../data/icons/bundled/user-trash-symbolic.svg</file>
+    <file alias="view-grid-symbolic.svg">../data/icons/bundled/view-grid-symbolic.svg</file>
+    <file alias="view-list-symbolic.svg">../data/icons/bundled/view-list-symbolic.svg</file>
+    <file alias="resonance-info-symbolic.svg">../data/icons/hicolor/symbolic/actions/resonance-info-symbolic.svg</file>
+    <file alias="dev.resonance.Player.svg">../data/icons/hicolor/scalable/apps/dev.resonance.Player.svg</file>
+  </qresource>
+</RCC>

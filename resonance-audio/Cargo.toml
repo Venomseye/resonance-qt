@@ -1,0 +1,11 @@
+[package]
+name = "resonance-audio"
+version = "0.1.303"
+edition = "2024"
+description = "GStreamer playback engine (gapless playbin + built-in ALAC decoder), shared by the GTK and Qt frontends"
+[dependencies]
+gst = { version = "0.25.4", package = "gstreamer" }
+gst_audio = { version = "0.25.4", package = "gstreamer-audio" }
+resonance-core = { version = "0.1.303", path = "../resonance-core" }
+symphonia-codec-alac = "0.6.1"
+symphonia-core = "0.6.1"
