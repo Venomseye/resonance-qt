@@ -17,6 +17,7 @@ const CPP: &[&str] = &[
     "cpp/playerbar.h",
     "cpp/playerbar.cpp",
     "cpp/panels.h",
+    "cpp/mpris.h",
     "cpp/mainwindow.h",
     "cpp/mainwindow.cpp",
     "cpp/main.cpp",
@@ -28,6 +29,7 @@ fn main() {
     let mut b = CxxQtBuilder::new()
         .qt_module("Gui")
         .qt_module("Widgets")
+        .qt_module("DBus")
         .file("src/bridge.rs")
         .qrc("resources.qrc")
         .cpp_files(CPP);

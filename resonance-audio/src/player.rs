@@ -50,7 +50,9 @@ pub struct Player {
     playbin: gst::Element,
     next_uri: Arc<Mutex<Option<String>>>,
     switched: Arc<AtomicBool>,
-    spectrum: Option<gst::Element>,
+    spectrum: std::cell::RefCell<Option<gst::Element>>,
+    gain_wanted: std::cell::Cell<bool>,
+    gain_active: std::cell::Cell<bool>,
     _watch: gst::bus::BusWatchGuard,
 }
 
@@ -64,13 +66,7 @@ impl Player {
         playbin.set_property_from_str("flags", "audio+soft-volume");
         // Analyzer for visualizer plugins; idle (no messages) until enabled.
         // It sits before the volume stage, so levels don't depend on volume.
-        let spectrum = gst::ElementFactory::make("spectrum")
-            .property("bands", ANALYZER_BINS)
-            .property("threshold", resonance_core::spectrum::FLOOR_DB as i32)
-            .property("interval", SPECTRUM_INTERVAL.as_nanos() as u64)
-            .property("post-messages", false)
-            .build()
-            .ok();
+        let spectrum = make_spectrum();
         if let Some(sp) = &spectrum {
             playbin.set_property("audio-filter", sp);
         }
@@ -146,14 +142,16 @@ impl Player {
             playbin,
             next_uri,
             switched,
-            spectrum,
+            spectrum: std::cell::RefCell::new(spectrum),
+            gain_wanted: Default::default(),
+            gain_active: Default::default(),
             _watch: watch,
         })
     }
 
     /// Turn spectrum analysis on/off (off costs nothing beyond a passthrough).
     pub fn set_spectrum_enabled(&self, on: bool) {
-        if let Some(sp) = &self.spectrum
+        if let Some(sp) = self.spectrum.borrow().as_ref()
             && sp.property::<bool>("post-messages") != on
         {
             sp.set_property("post-messages", on);
@@ -164,7 +162,47 @@ impl Player {
         let _ = self.playbin.set_state(gst::State::Null);
         self.switched.store(false, Ordering::SeqCst);
         self.set_next_uri(None);
+        self.apply_filter();
         self.playbin.set_property("uri", uri);
+    }
+
+    /// Takes effect the next time a song is loaded.
+    pub fn set_replaygain(&self, on: bool) {
+        self.gain_wanted.set(on);
+    }
+
+    /// Swap the audio filter; only valid while the pipeline is in `Null`.
+    fn apply_filter(&self) {
+        let want = self.gain_wanted.get();
+        if want == self.gain_active.get() {
+            return;
+        }
+        let post = self
+            .spectrum
+            .borrow()
+            .as_ref()
+            .is_some_and(|s| s.property::<bool>("post-messages"));
+        let spectrum = make_spectrum();
+        if let Some(sp) = &spectrum {
+            sp.set_property("post-messages", post);
+        }
+        let filter = if want {
+            match gain_bin(spectrum.as_ref()) {
+                Some(bin) => Some(bin),
+                None => {
+                    eprintln!("resonance: ReplayGain needs the gst-plugins-good package");
+                    return;
+                }
+            }
+        } else {
+            spectrum.clone()
+        };
+        match &filter {
+            Some(f) => self.playbin.set_property("audio-filter", f),
+            None => self.playbin.set_property("audio-filter", None::<&gst::Element>),
+        }
+        *self.spectrum.borrow_mut() = spectrum;
+        self.gain_active.set(want);
     }
 
     pub fn play(&self) {
@@ -216,6 +254,34 @@ impl Player {
             *g = uri;
         }
     }
+}
+
+fn make_spectrum() -> Option<gst::Element> {
+    gst::ElementFactory::make("spectrum")
+        .property("bands", ANALYZER_BINS)
+        .property("threshold", resonance_core::spectrum::FLOOR_DB as i32)
+        .property("interval", SPECTRUM_INTERVAL.as_nanos() as u64)
+        .property("post-messages", false)
+        .build()
+        .ok()
+}
+
+/// convert → rgvolume → rglimiter → convert [→ spectrum], as one element.
+fn gain_bin(spectrum: Option<&gst::Element>) -> Option<gst::Element> {
+    let make = |name: &str| gst::ElementFactory::make(name).build().ok();
+    let volume = make("rgvolume")?;
+    // Per-track gain: album gain would leave shuffled songs uneven.
+    volume.set_property("album-mode", false);
+    let mut chain = vec![make("audioconvert")?, volume, make("rglimiter")?, make("audioconvert")?];
+    chain.extend(spectrum.cloned());
+    let bin = gst::Bin::new();
+    bin.add_many(chain.iter()).ok()?;
+    gst::Element::link_many(chain.iter()).ok()?;
+    for (element, pad) in [(chain.first()?, "sink"), (chain.last()?, "src")] {
+        let ghost = gst::GhostPad::builder_with_target(&element.static_pad(pad)?).ok()?.name(pad).build();
+        bin.add_pad(&ghost).ok()?;
+    }
+    Some(bin.upcast())
 }
 
 impl Drop for Player {

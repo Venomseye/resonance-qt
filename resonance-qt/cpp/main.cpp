@@ -1,5 +1,6 @@
 // Entry point of the Qt frontend: called from Rust's `main`.
 #include "covers.h"
+#include "dialogs.h"
 #include "mainwindow.h"
 #include "theme.h"
 
@@ -14,7 +15,7 @@
 #include "resonance-qt/src/bridge.cxxqt.h"
 
 static void applyDarkPalette(QApplication &app) {
-    app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+    app.setStyle(new PlainStyle(QStyleFactory::create(QStringLiteral("Fusion"))));
     QPalette p;
     const QColor bg = Theme::window(), fg = Theme::fg();
     p.setColor(QPalette::Window, bg);

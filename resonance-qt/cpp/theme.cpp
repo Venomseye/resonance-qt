@@ -57,10 +57,12 @@ QPushButton:focus { border: 2px solid %4; padding: 5px 16px; }
 QPushButton#accent { background: %4; color: white; }
 QPushButton#accent:hover { background: %7; }
 QPushButton:checked { background: %8; color: %9; }
-QMenu { background: #1f1f27; border: 1px solid %3; border-radius: 12px; padding: 6px; }
-QMenu::item { padding: 7px 22px 7px 14px; border-radius: 8px; }
-QMenu::item:selected { background: %8; }
-QMenu::separator { height: 1px; background: %3; margin: 5px 8px; }
+QMenu { background: #1c1c23; border: 1px solid %3; border-radius: 14px; padding: 8px; }
+QMenu::item { padding: 9px 30px 9px 14px; border-radius: 9px; min-width: 170px; }
+QMenu::item:selected { background: %8; color: white; }
+QMenu::item:disabled { color: %6; background: transparent; }
+QMenu::icon { padding-left: 10px; }
+QMenu::separator { height: 1px; background: %2; margin: 6px 10px; }
 QMenu::indicator { width: 14px; height: 14px; margin-left: 4px; }
 QScrollBar:vertical { background: transparent; width: 12px; margin: 2px; }
 QScrollBar::handle:vertical { background: %3; border-radius: 4px; min-height: 36px; margin: 0 2px; }
@@ -69,6 +71,11 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 QListView { background: transparent; border: none; outline: none; }
 QTableWidget { background: transparent; border: none; gridline-color: transparent; }
 QCheckBox { spacing: 8px; }
+QInputDialog QLineEdit, QComboBox { padding: 7px 10px; border-radius: 8px; background: %2; border: 1px solid %3; }
+QListWidget { background: #17171d; border: 1px solid %2; border-radius: 12px; padding: 6px; outline: none; }
+QListWidget::item { padding: 8px 10px; border-radius: 8px; }
+QListWidget::item:selected { background: %8; color: white; }
+QPushButton:disabled { color: %6; }
 )")
         .arg(fgc, rgba(fg(0.09)), rgba(fg(0.12)), m_accent.name(), rgba(fg(0.13)), dimc, m_accent.lighter(112).name(),
              rgba(accentAlpha(0.28)), m_accentText.name(), rgba(fg(0.22)));

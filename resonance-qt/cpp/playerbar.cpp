@@ -180,7 +180,7 @@ PlayerBar::PlayerBar(Backend *b, QWidget *parent) : QWidget(parent), m_b(b) {
     connect(m_mute, &QAbstractButton::clicked, this, [this] { m_b->toggle_mute(); });
     connect(m_volume, &Slider::moved, this, [this](qint64 v) { m_b->set_volume(v / 1000.0); });
     connect(m_seek, &Slider::moved, this, [this](qint64 v) { m_elapsed->setText(m_b->format_time(v)); });
-    connect(m_seek, &Slider::released, this, [this](qint64 v) { m_b->seek(v); tick(true); });
+    connect(m_seek, &Slider::released, this, [this](qint64 v) { m_b->seek(v); refreshAfterSeek(); tick(true); });
 
     m_timer.setInterval(40);
     m_timer.setTimerType(Qt::CoarseTimer);

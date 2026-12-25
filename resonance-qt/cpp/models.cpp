@@ -85,7 +85,7 @@ Qt::ItemFlags QueueModel::flags(const QModelIndex &index) const {
 QStringList QueueModel::mimeTypes() const { return {QString::fromLatin1(kMime)}; }
 
 QMimeData *QueueModel::mimeData(const QModelIndexList &indexes) const {
-    if (indexes.isEmpty()) return nullptr;
+    if (indexes.size() != 1) return nullptr; // dragging moves one song at a time
     auto *m = new QMimeData;
     m->setData(QString::fromLatin1(kMime), QByteArray::number(indexes.first().row()));
     return m;

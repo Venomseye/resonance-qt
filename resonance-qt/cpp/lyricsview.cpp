@@ -473,7 +473,8 @@ void LyricsView::retarget(bool snap) {
         if (!m_synced) s = {0.92, 0.92, 0, 0, 1};
         else if (m_activeIdx.contains(i)) s = {1, 1, 0, 1, 1};
         else if (m_lines[size_t(i)].instrumental) s = {kInactiveScale, 0, 0, 0, 0};
-        else s = {kInactiveScale, qBound(0.20, 0.54 - 0.075 * (d - 1), 0.54), qBound(0.0, (d - 1) * 0.9, 4.0), 0, 1};
+        // Each step away from the sung line keeps about three quarters of the brightness.
+        else s = {kInactiveScale, qMax(0.10, 0.56 * qPow(0.74, d - 1)), qBound(0.0, (d - 1) * 0.9, 4.0), 0, 1};
         st.push_back(s);
         tops.push_back(cursor);
         cursor += (m_lines[size_t(i)].h + 2 * kPadV + kGap) * s.scale * s.hm;
@@ -701,7 +702,10 @@ void LyricsView::paintLine(QPainter &p, Line &l, int index) {
     const qreal fromTop = qBound(0.0, y / kTopFade, 1.0);
     const qreal fromBottom = qBound(0.0, (height() - y - blockH) / qBound(40.0, height() * 0.15, 130.0), 1.0);
     const qreal fade = qMax(qMin(fromTop, fromBottom), m_userOff == 0 ? focus : 0.0);
-    const qreal rest = l.alpha.get(t);
+    qreal rest = l.alpha.get(t);
+    // While scrolling by hand, brighten and sharpen far lines so they can be read.
+    const qreal browsing = m_synced ? qBound(0.0, qAbs(m_userOff) / 80.0, 1.0) : 0.0;
+    if (rest > 0.01) rest += qMax(0.0, 0.45 - rest) * browsing;
     const qreal alpha = (rest + qMax(0.0, kHoverAlpha - rest) * l.hover) * fade;
     if (hm < 0.02 || alpha < 0.01) {
         l.rect = QRectF();
@@ -724,7 +728,7 @@ void LyricsView::paintLine(QPainter &p, Line &l, int index) {
     p.scale(sc, sc);
     if (l.alignEnd) p.translate(-m_textW, 0);
     p.setOpacity(alpha);
-    const qreal blur = l.blur.get(t) * (1 - l.hover);
+    const qreal blur = l.blur.get(t) * (1 - l.hover) * (1 - browsing);
     // Render at the size it will be shown, so the copy is not resampled twice.
     const qreal shown = l.scale.to;
     const int key = qRound(blur * 2) * 1000 + qRound(shown * 100);

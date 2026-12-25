@@ -29,6 +29,8 @@ pub struct Settings {
     pub repeat: RepeatMode,
     pub theme: Theme,
     pub gapless: bool,
+    /// Apply ReplayGain tags so songs play at a similar loudness.
+    pub replaygain: bool,
     pub show_translation: bool,
     pub show_romanization: bool,
     /// Per-track lyric timing correction, keyed by audio path (ms, + = later).
@@ -49,6 +51,7 @@ impl Default for Settings {
             repeat: RepeatMode::Off,
             theme: Theme::System,
             gapless: true,
+            replaygain: false,
             show_translation: true,
             show_romanization: false,
             lyrics_offsets: HashMap::new(),

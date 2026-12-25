@@ -10,6 +10,10 @@ struct SongColumns {
     static constexpr int kRowHeight = 60;
 };
 
+/// True while the lists are being driven by the keyboard: a resting pointer
+/// must not highlight a second row.
+inline bool g_keyboardNav = false;
+
 class TrackDelegate : public QStyledItemDelegate {
     Q_OBJECT
 public:
@@ -22,9 +26,16 @@ public:
     /// Animation phase of the "now playing" bars (0..1).
     static void setEqPhase(qreal p) { s_eqPhase = p; }
 
+    /// A row moved from `from` to `to`; `progress` runs 0..1. The moved row is
+    /// left blank here because a copy of it flies over the list.
+    void setSlide(int from, int to, qreal progress) { m_from = from, m_to = to, m_progress = progress; }
+    void endSlide() { m_from = m_to = -1; }
+
 private:
     Mode m_mode;
     static inline qreal s_eqPhase = 0;
+    int m_from = -1, m_to = -1;
+    qreal m_progress = 1;
 };
 
 class AlbumDelegate : public QStyledItemDelegate {

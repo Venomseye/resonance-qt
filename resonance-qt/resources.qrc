@@ -35,6 +35,7 @@
     <file alias="preferences-system-time-symbolic.svg">../data/icons/bundled/preferences-system-time-symbolic.svg</file>
     <file alias="system-search-symbolic.svg">../data/icons/bundled/system-search-symbolic.svg</file>
     <file alias="user-trash-symbolic.svg">../data/icons/bundled/user-trash-symbolic.svg</file>
+    <file alias="window-close-symbolic.svg">../data/icons/bundled/window-close-symbolic.svg</file>
     <file alias="view-grid-symbolic.svg">../data/icons/bundled/view-grid-symbolic.svg</file>
     <file alias="view-list-symbolic.svg">../data/icons/bundled/view-list-symbolic.svg</file>
     <file alias="resonance-info-symbolic.svg">../data/icons/hicolor/symbolic/actions/resonance-info-symbolic.svg</file>

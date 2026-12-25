@@ -50,6 +50,9 @@ private:
 class PlayerBar : public QWidget {
     Q_OBJECT
 public:
+    /// The timer is off while paused, so a seek must ask for a redraw. The
+    /// short delay lets the player finish moving first.
+    void refreshAfterSeek() { QTimer::singleShot(150, this, [this] { tick(true); }); }
     explicit PlayerBar(Backend *b, QWidget *parent = nullptr);
 
     void refreshTrack();

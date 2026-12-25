@@ -1,5 +1,6 @@
 //! Qt-independent application state: library views, queue, settings and
 //! lyrics. Everything here is plain Rust so it can be unit tested without Qt.
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -7,6 +8,7 @@ use resonance_core::library::{self, Album, Track};
 use resonance_core::lyrics::{self, Lyrics, LyricsFormat};
 use resonance_core::palette::{self, Palette};
 use resonance_core::queue::Queue;
+use resonance_core::session::{self, Session};
 use resonance_core::settings::Settings;
 use serde_json::{Value, json};
 
@@ -19,6 +21,8 @@ pub const COL_TIME: i32 = 3;
 pub struct Paths {
     pub settings: PathBuf,
     pub library_cache: PathBuf,
+    pub session: PathBuf,
+    pub playlists: PathBuf,
 }
 
 fn xdg(var: &str, fallback: &str) -> PathBuf {
@@ -38,6 +42,8 @@ impl Paths {
         let cache = xdg("XDG_CACHE_HOME", ".cache").join("resonance");
         Self {
             settings: config.join("settings.json"),
+            session: config.join("qt-session.json"),
+            playlists: config.join("playlists"),
             library_cache: cache.join("library.json"),
         }
     }
@@ -192,6 +198,32 @@ impl Core {
             .get(row)
             .map(|&a| self.albums[a].tracks.iter().map(|&i| self.library[i].clone()).collect())
             .unwrap_or_default()
+    }
+
+    // ---- resume and playlists -------------------------------------------
+
+    pub fn save_session(&self, position_ms: u64) {
+        let session = Session {
+            paths: self.queue.iter().map(|t| t.path.clone()).filter(|p| p.to_str().is_some()).collect(),
+            position: self.queue.position().unwrap_or(0),
+            position_ms,
+        };
+        if let Err(e) = session::save(&self.paths.session, &session) {
+            eprintln!("resonance-qt: cannot save the queue: {e}");
+        }
+    }
+
+    /// Tracks for saved paths; files that no longer exist are left out.
+    pub fn tracks_for(&self, paths: &[PathBuf]) -> Vec<Arc<Track>> {
+        let known: HashMap<&Path, &Arc<Track>> = self.library.iter().map(|t| (t.path.as_path(), t)).collect();
+        paths
+            .iter()
+            .filter(|p| p.is_file())
+            .map(|p| match known.get(p.as_path()) {
+                Some(&t) => t.clone(),
+                None => Arc::new(library::read_track(p)),
+            })
+            .collect()
     }
 
     // ---- settings ------------------------------------------------------

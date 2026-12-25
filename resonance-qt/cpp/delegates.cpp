@@ -42,21 +42,30 @@ static void paintEqBars(QPainter *p, const QRect &r, qreal phase) {
     p->setBrush(Qt::white);
     const int w = 3, gap = 3, n = 3;
     const int total = n * w + (n - 1) * gap;
-    const int x0 = r.center().x() - total / 2;
+    const QPointF mid = QRectF(r).center();
+    const qreal x0 = mid.x() - total / 2.0;
     for (int i = 0; i < n; ++i) {
         const qreal h = 6 + 12 * (0.5 + 0.5 * qSin((phase + i * 0.31) * 2 * M_PI));
-        p->drawRoundedRect(QRectF(x0 + i * (w + gap), r.center().y() + 9 - h, w, h), 1.5, 1.5);
+        p->drawRoundedRect(QRectF(x0 + i * (w + gap), mid.y() + 9 - h, w, h), 1.5, 1.5);
     }
     p->restore();
 }
 
 void TrackDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QModelIndex &idx) const {
+    const int r = idx.row();
+    if (r == m_to) return;
     p->save();
+    if (m_to >= 0) {
+        // Rows between the two places start one row off and settle.
+        const qreal left = (1 - m_progress) * o.rect.height();
+        if (m_from < m_to && r >= m_from && r < m_to) p->translate(0, left);
+        else if (m_from > m_to && r > m_to && r <= m_from) p->translate(0, -left);
+    }
     p->setRenderHint(QPainter::Antialiasing);
     p->setRenderHint(QPainter::SmoothPixmapTransform);
     const Theme &t = Theme::i();
     const bool playing = idx.data(PlayingRole).toBool();
-    const bool hover = o.state & QStyle::State_MouseOver;
+    const bool hover = !g_keyboardNav && (o.state & QStyle::State_MouseOver);
     const bool selected = o.state & QStyle::State_Selected;
     const QRect rowRect = o.rect.adjusted(12, 1, -12, -1);
 
@@ -148,7 +157,7 @@ void AlbumDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QMod
     p->setRenderHint(QPainter::Antialiasing);
     p->setRenderHint(QPainter::SmoothPixmapTransform);
     const Theme &t = Theme::i();
-    const bool hover = o.state & QStyle::State_MouseOver;
+    const bool hover = !g_keyboardNav && (o.state & QStyle::State_MouseOver);
     const bool focus = o.state & QStyle::State_HasFocus;
     const qreal dpr = p->device()->devicePixelRatioF();
 

@@ -26,6 +26,9 @@ public:
     void requestAccent(const QString &songPath);
     void clear();
 
+    /// Unrounded cover, decoded right away (null when the song has none).
+    static QImage image(const QString &songPath, int px) { return decode(songPath, px, false); }
+
 signals:
     /// Something new is ready; views repaint (coalesced).
     void updated();

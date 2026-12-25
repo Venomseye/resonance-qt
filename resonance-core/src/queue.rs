@@ -145,6 +145,15 @@ impl Queue {
         }
     }
 
+    /// Bring back a saved queue exactly as it was listed. The shuffle flag is
+    /// kept, but nothing is reshuffled.
+    pub fn restore(&mut self, tracks: Vec<Arc<Track>>, pos: usize) {
+        self.tracks = tracks;
+        self.order = (0..self.tracks.len()).collect();
+        self.play_after.clear();
+        self.pos = (!self.order.is_empty()).then(|| pos.min(self.order.len() - 1));
+    }
+
     pub fn set_shuffle(&mut self, on: bool) {
         if on == self.shuffle {
             return;
