@@ -1,5 +1,7 @@
 // Panels that need their own QObject (moc) and are only used by MainWindow.
 #pragma once
+#include <QPainter>
+#include <QVariantAnimation>
 #include "covers.h"
 #include "delegates.h"
 #include "lyricsview.h"
@@ -98,6 +100,47 @@ private:
     int m_hover = -1;
 };
 
+/// Square cover that blends from the previous picture into the next one.
+class CoverFade : public QWidget {
+public:
+    explicit CoverFade(QWidget *parent) : QWidget(parent) {
+        m_anim.setStartValue(0.0);
+        m_anim.setEndValue(1.0);
+        m_anim.setDuration(300);
+        m_anim.setEasingCurve(QEasingCurve::InOutSine);
+        connect(&m_anim, &QVariantAnimation::valueChanged, this, [this] { update(); });
+        connect(&m_anim, &QAbstractAnimation::finished, this, [this] {
+            m_old = QPixmap(); // don't keep the previous cover in memory
+            update();
+        });
+    }
+
+    bool isEmpty() const { return m_new.isNull(); }
+
+    void setCover(const QPixmap &pm, bool fade) {
+        m_anim.stop();
+        m_old = fade && isVisible() ? m_new : QPixmap();
+        m_new = pm;
+        if (!m_old.isNull()) m_anim.start();
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        if (!m_old.isNull()) {
+            p.drawPixmap(rect(), m_old);
+            p.setOpacity(m_anim.currentValue().toReal());
+        }
+        p.drawPixmap(rect(), m_new);
+    }
+
+private:
+    QPixmap m_old, m_new;
+    QVariantAnimation m_anim;
+};
+
 /// Lyrics page: the lyrics view with the cover and controls on its left.
 class LyricsPanel : public LyricsView {
     Q_OBJECT
@@ -107,7 +150,7 @@ public:
         auto *l = new QVBoxLayout(m_panel);
         l->setContentsMargins(kSide, 24, kSide, 24);
         l->setSpacing(6);
-        m_cover = new QLabel(m_panel);
+        m_cover = new CoverFade(m_panel);
         m_cover->setFixedSize(m_coverSize, m_coverSize);
         m_title = new QLabel(m_panel);
         m_title->setObjectName("npTitle");
@@ -245,16 +288,29 @@ protected:
 private:
     void refreshCover() {
         const qreal dpr = devicePixelRatioF();
+        const bool sameSong = m_path == m_shownPath, sameSize = m_coverSize == m_shownSize;
+        // Called whenever any cover finishes loading: nothing to do if ours is up.
+        if (sameSong && sameSize) return;
         QPixmap pm = CoverCache::i().get(m_path, m_coverSize, dpr);
-        if (pm.isNull()) pm = CoverCache::i().placeholder(m_coverSize, dpr);
-        m_cover->setPixmap(pm);
+        if (pm.isNull()) {
+            // Still loading: keep the old picture until the new one is ready.
+            if (m_cover->isEmpty()) m_cover->setCover(CoverCache::i().placeholder(m_coverSize, dpr), false);
+            return;
+        }
+        // Fade between songs, not when the window is merely resized.
+        m_cover->setCover(pm, !sameSong);
+        m_shownPath = m_path;
+        m_shownSize = m_coverSize;
     }
     static constexpr int kSide = 40;
     QWidget *m_syncRow = nullptr;
     int m_coverSize = 260;
     Backend *m_b;
     QWidget *m_panel;
-    QLabel *m_cover, *m_title, *m_artist, *m_album, *m_source, *m_offset;
+    CoverFade *m_cover;
+    QString m_shownPath;
+    int m_shownSize = 0;
+    QLabel *m_title, *m_artist, *m_album, *m_source, *m_offset;
     IconButton *m_minus, *m_plus, *m_reset;
     QPushButton *m_tr, *m_ro;
     QString m_path;
